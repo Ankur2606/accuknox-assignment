@@ -1,10 +1,3 @@
-"""Task 3: read users from a CSV file and insert them into SQLite.
-
-Validates rows (non empty name, simple email check), skips duplicates by
-email, and reports inserted/skipped counts. Safe to re-run.
-
-Usage: python csv_import/import_users.py users.csv --db users.db
-"""
 import argparse
 import csv
 import re
@@ -52,7 +45,7 @@ def import_users(csv_path, db_path):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p = argparse.ArgumentParser(description='Import users from a CSV file into SQLite')
     p.add_argument("csv_file")
     p.add_argument("--db", default="users.db")
     args = p.parse_args(argv)

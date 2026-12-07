@@ -5,7 +5,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for d in ("books", "scores", "csv_import"):
     sys.path.insert(0, os.path.join(ROOT, d))
 
-import books_app, scores_chart, import_users  # noqa: E402
+import books_app, scores_chart, import_users
 
 
 class FakeResp:

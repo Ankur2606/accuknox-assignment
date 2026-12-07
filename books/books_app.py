@@ -1,10 +1,3 @@
-"""Task 1: fetch books from a public REST API, store in SQLite, display them.
-
-API: Open Library search (https://openlibrary.org/dev/docs/api/search), no key needed.
-Each run upserts by Open Library work key, so re-running never duplicates rows.
-
-Usage: python books/books_app.py --query "python programming" --limit 20
-"""
 import argparse
 import sqlite3
 import sys
@@ -23,7 +16,6 @@ CREATE TABLE IF NOT EXISTS books (
 
 
 def fetch_books(query, limit=20, session=None, timeout=20):
-    """Return a list of dicts {work_key, title, author, publication_year}."""
     http = session or requests
     resp = http.get(
         API_URL,
@@ -35,7 +27,7 @@ def fetch_books(query, limit=20, session=None, timeout=20):
     books = []
     for doc in resp.json().get("docs", []):
         if not doc.get("title") or not doc.get("key"):
-            continue  # skip malformed records
+            continue
         authors = doc.get("author_name") or []
         books.append({
             "work_key": doc["key"],
@@ -81,7 +73,7 @@ def format_table(rows):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p = argparse.ArgumentParser(description='Fetch books from Open Library into SQLite and show them')
     p.add_argument("--query", default="python programming")
     p.add_argument("--limit", type=int, default=20)
     p.add_argument("--db", default="books.db")

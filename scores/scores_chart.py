@@ -1,14 +1,3 @@
-"""Task 2: fetch student test scores over HTTP, compute averages, draw a bar chart.
-
-Assumption (documented as the brief allows): there is no standard public
-"student scores" JSON API, so the data is the public "Students Performance in
-Exams" dataset (1000 students, math/reading/writing, 0-100) fetched live over HTTP
-from raw.githubusercontent.com. A second mirror is tried if the first fails.
-The loader accepts both CSV and JSON-list responses, so a real JSON API can be
-swapped in with --url.
-
-Usage: python scores/scores_chart.py --out scores.png
-"""
 import argparse
 import csv
 import io
@@ -45,7 +34,6 @@ def parse_records(resp):
 
 
 def clean_scores(records, subjects=SUBJECTS):
-    """Return {subject: [float,...]}, dropping blanks and out of range values."""
     out = {s: [] for s in subjects}
     for rec in records:
         for s in subjects:
@@ -90,7 +78,7 @@ def draw_chart(avgs, overall, out_path, n_students):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p = argparse.ArgumentParser(description='Fetch student scores, average them and draw a bar chart')
     p.add_argument("--url", action="append", help="data URL (CSV or JSON list); repeatable")
     p.add_argument("--out", default="scores.png")
     args = p.parse_args(argv)
