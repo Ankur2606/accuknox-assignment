@@ -34,6 +34,7 @@ def import_users(csv_path, db_path):
             if not name or not EMAIL_RE.match(email):
                 invalid += 1
                 continue
+            # INSERT OR IGNORE lets the unique email column drop duplicates for us
             cur = conn.execute(
                 "INSERT OR IGNORE INTO users (name, email) VALUES (?, ?)", (name, email))
             if cur.rowcount:

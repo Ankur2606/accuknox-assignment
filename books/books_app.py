@@ -27,7 +27,7 @@ def fetch_books(query, limit=20, session=None, timeout=20):
     books = []
     for doc in resp.json().get("docs", []):
         if not doc.get("title") or not doc.get("key"):
-            continue
+            continue  # skip records with no title or key
         authors = doc.get("author_name") or []
         books.append({
             "work_key": doc["key"],
@@ -45,6 +45,7 @@ def init_db(path):
 
 
 def store_books(conn, books):
+    # upsert on the work key so running it twice does not add duplicates
     with conn:
         conn.executemany(
             """INSERT INTO books (work_key, title, author, publication_year)

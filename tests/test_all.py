@@ -34,24 +34,31 @@ class BooksTest(unittest.TestCase):
 
 class ScoresTest(unittest.TestCase):
     def test_avg_and_cleaning(self):
-        recs = [{"math score": "80", "reading score": "60", "writing score": "x"},
-                {"math score": "100", "reading score": "", "writing score": "50"},
-                {"math score": "150", "reading score": "70", "writing score": "50"}]
+        recs = [{"MathScore": 80, "ScienceScore": 60, "EnglishScore": "x", "ComputerScienceScore": 90},
+                {"MathScore": 100, "ScienceScore": None, "EnglishScore": 50, "ComputerScienceScore": 70},
+                {"MathScore": 150, "ScienceScore": 70, "EnglishScore": 50, "ComputerScienceScore": 80}]
         sc = scores_chart.clean_scores(recs)
         av = scores_chart.averages(sc)
-        self.assertEqual(av["math score"], 90.0)
-        self.assertEqual(av["reading score"], 65.0)
-        self.assertEqual(av["writing score"], 50.0)
+        self.assertEqual(av["MathScore"], 90.0)
+        self.assertEqual(av["ScienceScore"], 65.0)
+        self.assertEqual(av["EnglishScore"], 50.0)
+        self.assertEqual(av["ComputerScienceScore"], 80.0)
+
+    def test_pagination(self):
+        pages = [
+            {"num_rows_total": 3, "rows": [{"row": {"MathScore": 1}}, {"row": {"MathScore": 2}}]},
+            {"num_rows_total": 3, "rows": [{"row": {"MathScore": 3}}]},
+        ]
+        with mock.patch("requests.get", side_effect=[FakeResp(p) for p in pages]) as get:
+            records = scores_chart.fetch_records()
+        self.assertEqual([r["MathScore"] for r in records], [1, 2, 3])
+        self.assertEqual(get.call_args_list[1].kwargs["params"]["offset"], 2)
 
     def test_chart_written(self):
         with tempfile.TemporaryDirectory() as d:
             out = os.path.join(d, "c.png")
-            scores_chart.draw_chart({"math score": 70, "reading score": 72, "writing score": 71}, 71, out, 3)
+            scores_chart.draw_chart({"MathScore": 70, "ScienceScore": 72}, 71, out, 3)
             self.assertGreater(os.path.getsize(out), 1000)
-
-    def test_csv_parse(self):
-        r = FakeResp(text="math score\n5\n", ctype="text/plain")
-        self.assertEqual(scores_chart.parse_records(r), [{"math score": "5"}])
 
 
 class ImportTest(unittest.TestCase):
@@ -66,7 +73,9 @@ class ImportTest(unittest.TestCase):
 
     def test_missing_columns(self):
         with tempfile.TemporaryDirectory() as d:
-            p = os.path.join(d, "bad.csv"); open(p, "w").write("a,b\n1,2\n")
+            p = os.path.join(d, "bad.csv")
+            with open(p, "w") as f:
+                f.write("a,b\n1,2\n")
             with self.assertRaises(ValueError):
                 list(import_users.read_rows(p))
 

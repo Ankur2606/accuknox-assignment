@@ -15,9 +15,8 @@ python csv_import/import_users.py csv_import/sample_users.csv       # task 3
 Fetches books from the Open Library search API (title, author, first publish year), stores them in SQLite (`books.db`), and prints them as a table. Rows are upserted on the Open Library work key, so re-running does not duplicate. Records without a title or key are skipped. Network errors exit with code 1 and a message.
 
 ## 2. Data processing and visualization (`scores/`)
-Fetches student test scores over HTTP, computes the average per subject and overall, and saves a bar chart (`scores/sample_output.png`).
-Assumption: no standard public "student scores" JSON API exists, so the program fetches the public "Students Performance in Exams" dataset (1000 students, math, reading, writing) from GitHub raw, with a second mirror as fallback. It parses CSV or a JSON list, so a real JSON API can be passed with `--url`. Blank, non numeric and out of range (0 to 100) values are dropped before averaging.
-Result on the full dataset: math 66.09, reading 69.17, writing 68.05, overall 67.77.
+Fetches student test scores from the Hugging Face datasets server API (`datasets-server.huggingface.co/rows`), which returns dataset rows as JSON. The API gives at most 100 rows per call, so the program pages through with offset and length until it has all 500 students. It averages math, science, English and computer science scores per subject and overall, and saves a bar chart (`scores/sample_output.png`). Scores outside 0 to 100, blanks and non numeric values are dropped before averaging. Network errors exit with code 1 and a message.
+Assumption: no company runs a "student scores" API as a product, so this uses a public student performance dataset (`albegmiabdullah/Students_Performance`) served through a real JSON API. Another dataset with the same score columns can be passed with `--dataset`.
 
 ## 3. CSV import to a database (`csv_import/`)
 Reads `name,email` rows from a CSV, validates them (non empty name, email format), inserts into SQLite with a UNIQUE email constraint, and prints `inserted / duplicates_skipped / invalid_rows`. Handles a UTF-8 BOM and column name case.
